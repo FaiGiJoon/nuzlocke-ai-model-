@@ -1,82 +1,109 @@
-# nuzlocke-mini: je eigen taalmodel
+# nuzlocke-mini
 
-Een taalmodel van 4,3 miljoen parameters, vanaf nul getraind. Tokenizer, transformer, data en training staan allemaal in deze map.
-Het kent Pokémon uit Gen 1 t/m 4: types, zwaktes, stats, abilities, evoluties, moves, natures en gym leaders.
+A small language model with 4.3 million parameters, trained from scratch. The tokenizer, transformer, data and training code are all in this repo.
 
-## Meteen gebruiken
+It answers questions **in Dutch** about Pokémon from generations 1 to 4: types, weaknesses, stats, abilities, evolutions, moves, natures and gym leaders.
 
-**Ollama** (in de map `uit`):
+```
+> Is Ice effectief tegen Salamence?
+Salamence is Dragon/Flying. Ice doet 2x tegen Dragon en 2x tegen Flying, samen 4x: super effectief.
+```
 
-    ollama create nuzlocke-mini -f Modelfile
-    ollama run nuzlocke-mini "Waar is Garchomp zwak tegen?"
+![Test results: 97.4% of 6,422 test questions answered exactly right](docs/pictures/nuzlocke-mini-results.png)
 
-**LM Studio**: `lms import nuzlocke-mini.gguf`, of zet het bestand in `<modellenmap>/casper/nuzlocke-mini/`.
-Zet Temperature op 0 en Repeat Penalty uit (1.0), anders gaat het fouten maken.
+Read the full story in the [blog post](https://faigijoon.github.io/ai/machine-learning/2026/12/30/nuzlocke-mini-building-a-language-model-from-scratch.html).
 
-**Zonder andere programma's**: `python praat.py`
+## Use it
 
-## Zelf trainen
+**Ollama**
 
-Installeer eerst PyTorch met CUDA via https://pytorch.org/get-started/locally/ en daarna `pip install -r requirements.txt`.
+```bash
+cd uit
+ollama create nuzlocke-mini -f Modelfile
+ollama run nuzlocke-mini "Waar is Garchomp zwak tegen?"
+```
 
-| Stap | Commando | Wat het doet |
-|---|---|---|
-| 1 | `python 1_maak_data.py` | maakt vragen en antwoorden |
-| 2 | `python 2_train.py` | maakt de tokenizer en traint (`--minuten 10` voor een tijdslimiet) |
-| 3 | `python 3_exporteer.py` | maakt het GGUF-bestand |
-| 4 | `python 4_test.py` | meet de score |
+**LM Studio**: run `lms import uit/nuzlocke-mini.gguf`. Set Temperature to 0 and Repeat Penalty to 1.0 (off), otherwise it can make mistakes.
 
-Let op: stap 2 overschrijft `uit/model.pt`. Bewaar een kopie als je het huidige model wilt houden.
+**Python only**: install the packages below, then run `python praat.py`.
 
-Groter model: `python 2_train.py --dim 512 --lagen 8`. Meer Pokémon: verhoog `MAX_ID` en `MAX_GEN` in `1_maak_data.py`
-(pas dan ook de teksten "Gen 1 t/m 4" aan).
-Eigen onderwerp: voeg in `1_maak_data.py` eigen `feit(...)`-regels toe.
+The model is checked in llama.cpp. Ollama and LM Studio are not tested yet.
 
-## Score
+## Train it yourself
 
-Percentage antwoorden dat letterlijk klopt, op 6422 testvragen die niet in de training zaten:
+Install [PyTorch](https://pytorch.org/get-started/locally/) first, then:
 
-| Test | Score |
-|---|---|
-| Bekend feit, nieuwe vraagvorm | 99,7% |
-| Nieuwe type-tegen-dubbeltype-combinaties | 98,2% |
-| Nieuwe type-tegen-Pokémon-combinaties | 92,8% |
-| Nieuwe "wie is sneller"-paren | 85,9% |
+```bash
+pip install -r requirements.txt
+```
 
-Beperkingen:
+| Step | Command | What it does |
+| --- | --- | --- |
+| 1 | `python 1_maak_data.py` | Creates the questions and answers |
+| 2 | `python 2_train.py` | Builds the tokenizer and trains the model |
+| 3 | `python 3_exporteer.py` | Creates the GGUF file |
+| 4 | `python 4_test.py` | Measures the score |
 
-- De testvragen lijken op de trainingsvragen. Bij een heel andere formulering of een onbekende naam (zoals Cynthia) kan het onzin verzinnen.
-- Het onthoudt geen gesprek: elke vraag staat los.
-- Types, stats en moves volgen de nieuwste games (dus met Fairy). Evolutiemethodes volgen Gen 1 t/m 4.
-- Type-berekeningen houden geen rekening met abilities zoals Levitate.
+Step 2 overwrites `uit/model.pt`, so keep a copy if you want to save the current model. It uses your GPU if you have one.
 
-## Een groot model fine-tunen (map `finetune`)
+The included model was trained in 80 minutes on 2 CPU cores with `python 2_train.py --minuten 80 --batch 40`.
 
-Voor een model dat ook echt gesprekken voert. Zet je eigen voorbeelden in `finetune/eigen_data.jsonl` en draai:
+- **Bigger model:** `python 2_train.py --dim 512 --lagen 8`
+- **More Pokémon:** raise `MAX_ID` and `MAX_GEN` in `1_maak_data.py`, and update the "Gen 1 t/m 4" texts there
+- **Your own topic:** add your own `feit(...)` lines in `1_maak_data.py`
 
-    pip install -r finetune/requirements.txt
-    python finetune/finetune.py
+File names, options and code comments are in Dutch.
 
-Dit past Qwen3-4B aan met QLoRA. Geheugen tekort? Gebruik `--batch 1` of `--model Qwen/Qwen3-1.7B`.
-De werking is getest met een piepklein testmodel op CPU. De 4-bit-stand en Qwen3-4B zelf zijn nog niet getest.
+## Results
 
-### Naar GGUF
+An answer only counts when it matches the correct one exactly. None of these questions were in the training data.
 
-    git clone https://github.com/ggml-org/llama.cpp
-    pip install -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
-    python llama.cpp/convert_hf_to_gguf.py finetune/resultaat/model --outtype q8_0 --outfile mijn-qwen.gguf
+| Test | Questions | Score |
+| --- | ---: | ---: |
+| Known facts, asked in a new way | 4,311 | 99.7% |
+| Out of scope ("I don't know") | 57 | 100% |
+| Attack type vs dual type, new combinations | 604 | 98.2% |
+| Attack type vs Pokémon, new combinations | 846 | 92.8% |
+| Who is faster, new pairs | 604 | 85.9% |
+| **Total** | **6,422** | **97.4%** |
 
-Doe dit bij voorkeur in een aparte venv, omdat llama.cpp andere pakketversies kan vragen.
+## Limitations
 
-## Bron
+- The test questions look like the training questions. With very different wording or unknown names, it can make things up.
+- It has no memory: every question stands on its own.
+- Types, stats and moves follow the newest games, so Fairy is included. Evolution methods follow generations 1 to 4.
+- Type matchups ignore abilities such as Levitate.
 
-Data: PokeAPI (https://github.com/PokeAPI/pokeapi), BSD-licentie, zie `data/LICENSE-PokeAPI.txt`.
-Pokémon en de namen zijn merken van Nintendo. Dit is een onofficieel fanproject.
+## Fine-tune a larger model
 
-## Documentatie (map `docs`)
+`finetune/` adapts Qwen3-4B with QLoRA, for a model that can hold a real conversation. Put your own examples in `finetune/eigen_data.jsonl` and run this on a PC with an NVIDIA GPU:
 
-- `nuzlocke-mini technisch rapport.pdf`: het volledige rapport
-- `training-log.txt` en `test-scores.txt`: de ruwe meetgegevens
-- `blog-post.md`: de Engelse blogpost
-- `pictures`: afbeeldingen voor LinkedIn
-- `website`: screenshots van de blogpost en de feestdagen op de website
+```bash
+pip install -r finetune/requirements.txt
+python finetune/finetune.py
+```
+
+Out of memory? Use `--batch 1` or `--model Qwen/Qwen3-1.7B`. The script is only tested with a tiny test model on a CPU, not yet with Qwen3-4B or on a GPU.
+
+To convert the result to GGUF, preferably in a separate virtual environment:
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp
+pip install -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+python llama.cpp/convert_hf_to_gguf.py finetune/resultaat/model --outtype q8_0 --outfile my-qwen.gguf
+```
+
+## What is in this repo
+
+| Folder | Contents |
+| --- | --- |
+| `uit/` | The trained model, tokenizer and Ollama `Modelfile` |
+| `data/` | Training and test questions, and the PokeAPI tables |
+| `finetune/` | Fine-tuning script and example data |
+| `docs/` | Technical report (Dutch), training log, test scores, blog post and pictures |
+
+## Credits
+
+Built by Casper ([FaiGiJoon](https://github.com/FaiGiJoon)) together with Claude.
+
+Data from [PokeAPI](https://github.com/PokeAPI/pokeapi), see `data/LICENSE-PokeAPI.txt`. Pokémon and its names are trademarks of Nintendo. This is an unofficial fan project.
