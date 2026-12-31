@@ -1,0 +1,60 @@
+
+== nieuwe vraagvorm ==
+speed                  100.0%  (493 vragen)
+ability                100.0%  (493 vragen)
+resistenties           100.0%  (493 vragen)
+zwaktes                100.0%  (493 vragen)
+evolutie               100.0%  (493 vragen)
+type chart             100.0%  (324 vragen)
+nature                 100.0%  (25 vragen)
+move                   100.0%  (467 vragen)
+stats                  100.0%  (493 vragen)
+type                    98.4%  (493 vragen)
+gym                     96.9%  (32 vragen)
+uitleg                  66.7%  (12 vragen)
+totaal                  99.7%
+Voorbeelden van fouten:
+  Seadra type?
+    model: Poliwag is Water.
+    goed:  Seadra is Water.
+  Torkoal type?
+    model: Torterra is Grass/Ground.
+    goed:  Torkoal is Fire.
+  Rapidash type?
+    model: Rampardos is Rock.
+    goed:  Rapidash is Fire.
+  Luxio type?
+    model:  60 is Water/Water.
+    goed:  Luxio is Electric.
+  Smeargle type?
+    model: Psychic is Psychic.
+    goed:  Smeargle is Normal.
+  Kakuna type?
+    model:  25 is Rock/Water.
+    goed:  Kakuna is Bug/Poison.
+
+== nieuw feit ==
+buiten bereik          100.0%  (57 vragen)
+dubbel type             98.2%  (604 vragen)
+type tegen pokemon      92.8%  (846 vragen)
+wie is sneller          85.9%  (604 vragen)
+totaal                  92.6%
+Voorbeelden van fouten:
+  Wie is sneller, Chingling of Muk?
+    model: Chingling heeft Speed 45 en Muk heeft Speed 50, dus Chingling is sneller.
+    goed:  Chingling heeft Speed 45 en Muk heeft Speed 50, dus Muk is sneller.
+  Scizor of Absol, wie is sneller?
+    model: Scizor heeft Speed 65 en Absol heeft Speed 75, dus Scizor is sneller.
+    goed:  Scizor heeft Speed 65 en Absol heeft Speed 75, dus Absol is sneller.
+  Poison tegen Ghost/Steel?
+    model: Poison doet 0,5x tegen Ghost en 0,5x tegen Steel, samen 0,25x: niet erg effectief.
+    goed:  Poison doet 0,5x tegen Ghost en 0x tegen Steel, samen 0x: geen effect.
+  Dragon tegen Steel/Fairy?
+    model: Dragon doet 0,5x tegen Steel en 0x tegen Fairy, samen 0,5x: niet erg effectief.
+    goed:  Dragon doet 0,5x tegen Steel en 0x tegen Fairy, samen 0x: geen effect.
+  Piplup of Swalot, wie is sneller?
+    model: Piplup heeft Speed 40 en Swalot heeft Speed 55, dus Piplup is sneller.
+    goed:  Piplup heeft Speed 40 en Swalot heeft Speed 55, dus Swalot is sneller.
+  Is Xatu sneller dan Houndoom?
+    model: Xatu heeft Speed 95 en Houndoom heeft Speed 95, dus Xatu is sneller.
+    goed:  Xatu heeft Speed 95 en Houndoom heeft Speed 95, dus ze zijn even snel.
