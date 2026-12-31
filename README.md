@@ -31,6 +31,8 @@ Tested on Windows with Ollama 0.17.1 and LM Studio: both answer 6,252 of the 6,4
 
 **Using the API?** Send `"temperature": 0` with OpenAI-style requests (`/v1/chat/completions`), also in Ollama. Without it, answers are a little less accurate. Ollama's own `/api/chat` uses the right settings from the `Modelfile`.
 
+It runs on the processor only, so you don't need a graphics card. The [Ollama and LM Studio guide](docs/ollama-and-lm-studio.md) has code examples, all test results and troubleshooting.
+
 ## Train it yourself
 
 Install [PyTorch](https://pytorch.org/get-started/locally/) first, then:
@@ -45,6 +47,7 @@ pip install -r requirements.txt
 | 2 | `python 2_train.py` | Builds the tokenizer and trains the model |
 | 3 | `python 3_exporteer.py` | Creates the GGUF file |
 | 4 | `python 4_test.py` | Measures the score |
+| 5 | `python 5_test_api.py http://127.0.0.1:11434 nuzlocke-mini` | Measures the score in Ollama or LM Studio (optional) |
 
 Step 2 overwrites `uit/model.pt`, so keep a copy if you want to save the current model. It uses your GPU if you have one.
 
@@ -102,7 +105,7 @@ python llama.cpp/convert_hf_to_gguf.py finetune/resultaat/model --outtype q8_0 -
 | `uit/` | The trained model, tokenizer and Ollama `Modelfile` |
 | `data/` | Training and test questions, and the PokeAPI tables |
 | `finetune/` | Fine-tuning script and example data |
-| `docs/` | Technical report (Dutch), training log, test scores, blog post and pictures |
+| `docs/` | Technical report (Dutch), Ollama and LM Studio guide, training log, test scores, blog post and pictures |
 
 ## Credits
 

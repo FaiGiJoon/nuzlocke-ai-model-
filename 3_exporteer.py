@@ -51,6 +51,7 @@ for i in range(c.lagen):
         zet(f"blk.{i}.{b}.weight", sd[f"blokken.{i}.{a}.weight"])
 w.write_header_to_file(); w.write_kv_data_to_file(); w.write_tensors_to_file(); w.close()
 
+# num_gpu 0: alleen de processor. Het model is zo klein dat een GPU het niet sneller maakt.
 (UIT / "Modelfile").write_text(f'''FROM ./{NAAM}.gguf
 TEMPLATE """{{{{- range $i, $m := .Messages }}}}{{{{- if and (eq (len (slice $.Messages $i)) 1) (eq $m.Role "user") }}}}<|im_start|>user
 {{{{ $m.Content }}}}<|im_end|>
@@ -60,5 +61,6 @@ PARAMETER stop <|im_end|>
 PARAMETER temperature 0
 PARAMETER repeat_penalty 1
 PARAMETER num_ctx {c.ctx}
+PARAMETER num_gpu 0
 ''', encoding="utf-8")
 print("Klaar:", UIT / f"{NAAM}.gguf", f"({(UIT / f'{NAAM}.gguf').stat().st_size / 1e6:.0f} MB)")
