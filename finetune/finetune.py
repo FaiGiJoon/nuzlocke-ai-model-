@@ -81,4 +81,4 @@ if __name__ == "__main__":
     if tok.chat_template and "enable_thinking" in tok.chat_template:
         tok.chat_template = "{%- set enable_thinking = false %}" + tok.chat_template
     tok.save_pretrained(a.uit + "/model")
-    print("Klaar:", a.uit + "/model\nVolgende stap: zie 'Naar GGUF' in README.md")
+    print("Klaar:", a.uit + "/model\nVolgende stap: zie 'Fine-tune a larger model' in README.md")
