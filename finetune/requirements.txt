@@ -1,0 +1,6 @@
+transformers>=5.0
+trl>=1.0
+peft>=0.18
+datasets
+accelerate
+bitsandbytes
